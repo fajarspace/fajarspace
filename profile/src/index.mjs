@@ -36,8 +36,10 @@ async function snapshot(config, offline) {
     console.warn(`GitHub collection failed, keeping cached data: ${err.message}`);
   }
 
+  // The WakaTime card is on only while config.json names a WakaTime user (username or user id).
   const wakaToken = process.env.WAKATIME_TOKEN || process.env.WAKATIME_API_KEY;
-  if (wakaToken || config.wakatime) {
+  if (!config.wakatime) delete snap.wakatime;
+  else {
     try {
       snap.wakatime = await collectWakatime(config.wakatime, wakaToken);
     } catch (err) {
@@ -58,11 +60,9 @@ function plan(data, config) {
     { key: "streak", slot: "half", href: gh, mod: streak },
   ];
   if (data.languages.length) cards.push({ key: "languages", slot: "full", href: `${gh}?tab=repositories`, mod: languages });
-  if (data.wakatime) {
-    const waka = config.wakatime ? `https://wakatime.com/@${config.wakatime}` : "https://wakatime.com";
-    cards.push({ key: "wakatime", slot: "half", href: waka, mod: wakatime });
-  }
-  if (data.github.yearly.length > 1) cards.push({ key: "history", slot: data.wakatime ? "half" : "full", href: gh, mod: history });
+  const showWaka = Boolean(config.wakatime && data.wakatime);
+  if (showWaka) cards.push({ key: "wakatime", slot: "half", href: `https://wakatime.com/@${config.wakatime}`, mod: wakatime });
+  if (data.github.yearly.length > 1) cards.push({ key: "history", slot: showWaka ? "half" : "full", href: gh, mod: history });
   return cards;
 }
 
