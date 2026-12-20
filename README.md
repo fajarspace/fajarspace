@@ -1,5 +1,7 @@
 <h1 align="left">Halo 👋</h1>
 
+[![PokeHub card](https://pokehub.ilhamriski.com/fajarspace.svg)](https://pokehub.ilhamriski.com/fajarspace)
+
 ###
 
 <img src="https://raw.githubusercontent.com/fajarspace/fajarspace/output/snake.svg" alt="Snake animation" />
