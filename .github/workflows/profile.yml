@@ -1,0 +1,65 @@
+name: Refresh profile cards
+
+# The bot commit only touches README.md, profile/dist and profile/data (excluded below),
+# and pushes made with GITHUB_TOKEN never trigger workflows, so this cannot loop.
+on:
+  schedule:
+    - cron: "23 0 * * *" # daily, 07:23 WIB
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "profile/**"
+      - ".github/workflows/profile.yml"
+      - "!profile/dist/**"
+      - "!profile/data/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: profile/package-lock.json
+
+      - name: Install
+        working-directory: profile
+        run: npm ci
+
+      - name: Generate cards and README
+        working-directory: profile
+        env:
+          # PROFILE_TOKEN (classic PAT: repo + read:user) adds private contributions and languages.
+          # Without it the public-only github.token is used.
+          GH_TOKEN: ${{ secrets.PROFILE_TOKEN || github.token }}
+          # WAKATIME_TOKEN (OAuth token from wakatime.com/oauth) reads all-time stats.
+          # Without it the public profile set in profile/config.json is used.
+          WAKATIME_TOKEN: ${{ secrets.WAKATIME_TOKEN }}
+        run: node src/index.mjs
+
+      - name: Commit if changed
+        run: |
+          git add -A README.md profile/dist profile/data
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh profile cards"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          git push
