@@ -1,6 +1,6 @@
 // WakaTime all-time: hours in the editor plus top languages, editors and operating systems.
 import { createCtx, PAL, PAD, text, eyebrow, rect, fmt } from "../svg.mjs";
-import { fitSize, ellipsize } from "../fonts.mjs";
+import { fitSize, ellipsize, wrapLines } from "../fonts.mjs";
 
 const C = { bg: PAL.orange, fg: PAL.ink, sub: "#3A1408" };
 export const PAIR_H = 420; // shared with the history card beside it
@@ -20,7 +20,13 @@ export function draw(data, w) {
   const groups = [["Languages", wk.languages], ["Editors", wk.editors], ["OS", wk.os]].filter(([, rows]) => rows?.length);
   const inset = 20, top = P + 212, pw = w - inset * 2, ph = h - inset - top;
   const pad = 16, gap = 14, colW = (pw - pad * 2 - gap * 2) / 3;
-  let panel = groups.length ? rect(0, 0, pw, ph, { fill: PAL.ink, opacity: 0.1 }) : "";
+  let panel = rect(0, 0, pw, ph, { fill: PAL.ink, opacity: 0.1 });
+  if (!groups.length) {
+    // Empty state until WakaTime has tracked time (or while the breakdown is private).
+    panel += eyebrow(pad, 28, "Languages · Editors · OS", { fill: C.sub, size: 9.5 });
+    wrapLines("Shows up here once WakaTime has tracked some coding time.", "semibold", 14, pw - pad * 2, 2)
+      .forEach((line, i) => (panel += text(pad, 62 + i * 20, line, { f: "semibold", size: 14, fill: C.fg })));
+  }
   groups.forEach(([name, rows], gi) => {
     const x0 = pad + gi * (colW + gap);
     let y = 28;

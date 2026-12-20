@@ -137,13 +137,15 @@ export async function collectWakatime(user, token) {
   } else {
     d = await waka(`${WAKA}/@${encodeURIComponent(user)}/stats`, headers);
   }
-  if (!d.total_seconds) throw new Error("WakaTime has no coding time for this range yet");
+  if (d.total_seconds == null) throw new Error("WakaTime returned no stats");
 
   const top = (list, n) => (list || []).slice(0, n).map((x) => ({ name: x.name, pct: Math.round(x.percent) }));
   const range = d.human_readable_range || "";
+  const hours = d.total_seconds / 3600;
   return {
-    hours: Math.round(d.total_seconds / 3600),
-    dailyAverage: d.human_readable_daily_average || null,
+    // Whole hours, but keep one decimal while the total is small so early time doesn't read as 0.
+    hours: hours >= 10 ? Math.round(hours) : Math.round(hours * 10) / 10,
+    dailyAverage: d.total_seconds > 0 ? d.human_readable_daily_average || null : null,
     since: /^since /i.test(range) ? range : range ? range.toLowerCase() : d.start ? sinceText(d.start) : null,
     languages: top(d.languages, 3),
     editors: top(d.editors, 3),
