@@ -136,7 +136,7 @@ export async function collectWakatime(user, token) {
     const start = total.range?.start_date ? `${total.range.start_date}T00:00:00Z` : total.range?.start;
     d = {
       total_seconds: Math.max(stats.total_seconds || 0, total.total_seconds || 0) + (today.grand_total?.total_seconds || 0),
-      human_readable_daily_average: stats.human_readable_daily_average || null,
+      human_readable_daily_average: stats.total_seconds > 0 ? stats.human_readable_daily_average || null : null,
       human_readable_range: stats.human_readable_range || (start ? sinceText(start) : null),
       languages: pick("languages"),
       editors: pick("editors"),
