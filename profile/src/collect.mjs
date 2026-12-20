@@ -126,20 +126,28 @@ export async function collectWakatime(user, token) {
   let d;
   if (token) {
     headers.Authorization = token.startsWith("waka_tok_") ? `Bearer ${token}` : `Basic ${Buffer.from(token).toString("base64")}`;
-    d = await waka(`${WAKA}/current/stats/all_time`, headers);
-    if (!d.total_seconds) {
-      // All-time stats can still be computing (free plans refresh them on request); the plain total is always available.
-      const t = await waka(`${WAKA}/current/all_time_since_today`, headers);
-      if (t.total_seconds) {
-        d = { ...d, total_seconds: t.total_seconds, human_readable_daily_average: null, human_readable_range: t.range?.start ? sinceText(t.range.start) : null };
-      }
-    }
+    const [stats, total, today] = await Promise.all([
+      waka(`${WAKA}/current/stats/all_time`, headers).catch(() => ({})), // OAuth tokens only; may still be computing
+      waka(`${WAKA}/current/all_time_since_today`, headers),
+      waka(`${WAKA}/current/status_bar/today`, headers).catch(() => ({})),
+    ]);
+    // WakaTime folds a day into its all-time totals only after the day is over, so today's live time is added on top.
+    const pick = (key) => (stats[key]?.length ? stats[key] : today[key]);
+    const start = total.range?.start_date ? `${total.range.start_date}T00:00:00Z` : total.range?.start;
+    d = {
+      total_seconds: Math.max(stats.total_seconds || 0, total.total_seconds || 0) + (today.grand_total?.total_seconds || 0),
+      human_readable_daily_average: stats.human_readable_daily_average || null,
+      human_readable_range: stats.human_readable_range || (start ? sinceText(start) : null),
+      languages: pick("languages"),
+      editors: pick("editors"),
+      operating_systems: pick("operating_systems"),
+    };
   } else {
     d = await waka(`${WAKA}/@${encodeURIComponent(user)}/stats`, headers);
   }
   if (d.total_seconds == null) throw new Error("WakaTime returned no stats");
 
-  const top = (list, n) => (list || []).slice(0, n).map((x) => ({ name: x.name, pct: Math.round(x.percent) }));
+  const top = (list, n) => (list || []).map((x) => ({ name: x.name, pct: Math.round(x.percent) })).filter((x) => x.pct > 0).slice(0, n);
   const range = d.human_readable_range || "";
   const hours = d.total_seconds / 3600;
   return {
