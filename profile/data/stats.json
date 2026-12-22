@@ -4,8 +4,8 @@
     "followers": 53,
     "stars": 56,
     "allTime": {
-      "contributions": 3143,
-      "commits": 3021,
+      "contributions": 3152,
+      "commits": 3031,
       "prs": 2,
       "reviews": 0,
       "issues": 2
@@ -41,17 +41,12 @@
       },
       {
         "year": 2026,
-        "count": 654
+        "count": 663
       }
     ],
     "recent": {
-      "contributions": 654,
+      "contributions": 663,
       "days": [
-        {
-          "date": "2025-12-21",
-          "contributionCount": 0,
-          "weekday": 0
-        },
         {
           "date": "2025-12-22",
           "contributionCount": 0,
@@ -1874,8 +1869,13 @@
         },
         {
           "date": "2026-12-21",
-          "contributionCount": 0,
+          "contributionCount": 9,
           "weekday": 1
+        },
+        {
+          "date": "2026-12-22",
+          "contributionCount": 0,
+          "weekday": 2
         }
       ]
     },
@@ -3276,15 +3276,6 @@
           {
             "name": "JavaScript",
             "size": 36578
-          }
-        ]
-      },
-      {
-        "weight": 1,
-        "edges": [
-          {
-            "name": "JavaScript",
-            "size": 20218
           }
         ]
       },
