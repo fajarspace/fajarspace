@@ -4,8 +4,8 @@
     "followers": 55,
     "stars": 56,
     "allTime": {
-      "contributions": 3157,
-      "commits": 3033,
+      "contributions": 3159,
+      "commits": 3034,
       "prs": 3,
       "reviews": 0,
       "issues": 2
@@ -41,17 +41,12 @@
       },
       {
         "year": 2026,
-        "count": 668
+        "count": 670
       }
     ],
     "recent": {
-      "contributions": 668,
+      "contributions": 670,
       "days": [
-        {
-          "date": "2025-12-29",
-          "contributionCount": 0,
-          "weekday": 1
-        },
         {
           "date": "2025-12-30",
           "contributionCount": 0,
@@ -1874,8 +1869,13 @@
         },
         {
           "date": "2026-12-29",
-          "contributionCount": 0,
+          "contributionCount": 2,
           "weekday": 2
+        },
+        {
+          "date": "2026-12-30",
+          "contributionCount": 0,
+          "weekday": 3
         }
       ]
     },
@@ -1959,6 +1959,23 @@
       {
         "weight": 3,
         "edges": []
+      },
+      {
+        "weight": 1,
+        "edges": [
+          {
+            "name": "TypeScript",
+            "size": 49818
+          },
+          {
+            "name": "CSS",
+            "size": 1737
+          },
+          {
+            "name": "HTML",
+            "size": 637
+          }
+        ]
       },
       {
         "weight": 1,
@@ -3379,6 +3396,23 @@
       {
         "weight": 1,
         "edges": []
+      },
+      {
+        "weight": 1,
+        "edges": [
+          {
+            "name": "TypeScript",
+            "size": 49818
+          },
+          {
+            "name": "CSS",
+            "size": 1737
+          },
+          {
+            "name": "HTML",
+            "size": 637
+          }
+        ]
       }
     ]
   }
